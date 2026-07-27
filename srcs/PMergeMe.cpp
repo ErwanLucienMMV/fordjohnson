@@ -125,15 +125,15 @@ std::vector<VElement> PmergeMe::Pairing(std::vector<VElement>& FirstChain, std::
     return winners;
 }
 
-std::vector <std::vector<int>::const_iterator> PmergeMe::fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending)
+std::vector<VElement> PmergeMe::fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending)
 {
-    std::vector <std::vector<int>::const_iterator> res;
+    std::vector<VElement> res;
 
     if (FirstChain.size() <= 1)
     {
 		if (FirstChain.size() == 1)
 		{
-			res.push_back(FirstChain[0].value);
+			res.push_back(FirstChain[0]);
 			FirstChain[0].insertIndex = 0;
 		}
 		std::cout << "Starting to back pedal, current res: " << res << std::endl;
@@ -145,10 +145,26 @@ std::vector <std::vector<int>::const_iterator> PmergeMe::fordJohnson(std::vector
 		loosers.reserve(FirstChain.size()/2);
 		std::vector<VElement> winners = Pairing(FirstChain, loosers);
 		std::cout << "After one recursive cycle: \n MainChain (that will keep getting sorted next times): " << winners << "Pending: (that we provide to the next cycle so it can compare its smallest against our smallest): " << loosers << std::endl;
-		fordJohnson(winners, loosers);
+		res = fordJohnson(winners, loosers);
 
 	}
 	(void) pending;
+    return res;
+}
+
+std::vector <std::vector<int>::const_iterator> PmergeMe::reconstruct(std::vector<VElement> temp)
+{
+	std::vector<std::vector<int>::const_iterator> res;
+
+    res.reserve(temp.size());
+
+    for (std::vector<VElement>::const_iterator it = temp.begin();
+         it != temp.end();
+         ++it)
+    {
+        res.push_back(it->value);
+    }
+
     return res;
 }
 
@@ -169,7 +185,8 @@ std::vector <std::vector<int>::const_iterator> PmergeMe::fordJohnsonVrapper()
     	FirstChain.push_back(element);
 		i++;
 	}
-    std::vector <std::vector<int>::const_iterator> res = fordJohnson(FirstChain, EmptyChain);
+    std::vector<VElement> temp = fordJohnson(FirstChain, EmptyChain);
+	std::vector <std::vector<int>::const_iterator> res = reconstruct(temp);
     return res;
 } 
 

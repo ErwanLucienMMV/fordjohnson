@@ -43,7 +43,8 @@ private:
 
     //bordel du tri
 	std::vector<VElement> Pairing(std::vector<VElement>& FirstChain, std::vector<VElement>& loosers);
-	std::vector <std::vector<int>::const_iterator> fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending);
+	std::vector<VElement> fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending);
+	std::vector <std::vector<int>::const_iterator> reconstruct(std::vector<VElement> temp);
     std::vector <std::vector<int>::const_iterator> fordJohnsonVrapper();
 };
 
