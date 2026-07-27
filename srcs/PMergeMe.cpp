@@ -108,7 +108,7 @@ std::vector<VElement> PmergeMe::Pairing(
             first.Looser = &second;
 
 			std::cout
-    << "winner " << *(first.value)
+    << "winner " << *(first.value) << "looser: " << *(second.value)
     << " history before push = ";
 
 for (std::size_t k = 0; k < first.looserIndexes.size(); ++k)
@@ -124,12 +124,12 @@ std::cout << " adding " << loosers.size() << std::endl;
             second.Looser = &first;
 
 			std::cout
-    << "history after push = ";
-
-for (std::size_t k = 0; k < first.looserIndexes.size(); ++k)
+    << "winner " << *(first.value) << "looser: " << *(first.value)
+    << " history before push = ";
+			for (std::size_t k = 0; k < first.looserIndexes.size(); ++k)
     std::cout << first.looserIndexes[k] << ' ';
 
-std::cout << std::endl;
+std::cout << " adding " << loosers.size() << std::endl;
             winners.push_back(second);
             loosers.push_back(first);
         }
@@ -141,25 +141,60 @@ std::cout << std::endl;
     return winners;
 }
 
+void displayLooserIndexes(const std::vector<VElement>& vec)
+{
+    for (std::size_t i = 0; i < vec.size(); ++i)
+    {
+        std::cout << "Winner " << *(vec[i].value) << " lost indexes: ";
+
+        if (vec[i].looserIndexes.empty())
+        {
+            std::cout << "none";
+        }
+        else
+        {
+            for (std::size_t j = 0; j < vec[i].looserIndexes.size(); ++j)
+            {
+                std::cout << vec[i].looserIndexes[j];
+
+                if (j + 1 < vec[i].looserIndexes.size())
+                    std::cout << ", ";
+            }
+        }
+
+        std::cout << std::endl;
+    }
+}
+
+void printVectorValues(const std::vector<VElement>& vec)
+{
+    std::cout << "Values: ";
+
+    for (std::size_t i = 0; i < vec.size(); ++i)
+    {
+        std::cout << *(vec[i].value);
+
+        if (i + 1 < vec.size())
+            std::cout << " ";
+    }
+	std::cout << " Size :" << vec.size();
+    std::cout << std::endl;
+
+}
+
 std::vector<VElement> PmergeMe::fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending)
 {
-    std::vector<VElement> temp;
+    std::vector<VElement> res;
 
     if (FirstChain.size() <= 1)
     {
 		if (FirstChain.size() == 1)
 		{
-			temp.push_back(FirstChain[0]);
+			res.push_back(FirstChain[0]);
 			FirstChain[0].insertIndex = 0;
+			displayLooserIndexes(FirstChain);
 		}
-		std::cout << "Starting to back pedal, current res: " << temp << std::endl;
-		std::cout 
-    << "Returning winner "
-    << *(temp[0].value)
-    << " has "
-    << temp[0].looserIndexes.size()
-    << " indexes\n";
-        return temp;
+        return res;
     }
 	else
 	{
@@ -168,52 +203,35 @@ std::vector<VElement> PmergeMe::fordJohnson(std::vector <VElement>& FirstChain, 
 		std::vector<VElement> winners;
 		winners.reserve(FirstChain.size()/2 + 1);
 		winners = Pairing(FirstChain, loosers);
-		std::cout << "After one recursive cycle: \n MainChain (that will keep getting sorted next times): " << winners << "\nPending: (that we provide to the next cycle so it can compare its smallest against our smallest): " << loosers << std::endl;
-		temp = fordJohnson(winners, loosers);
-
-		for (std::size_t i = 0; i < temp.size(); ++i)
-{
-    if (!temp[i].looserIndexes.empty())
-    {
-        temp[i].looserIndexes.pop_back();
-    }
-}
-
-		std::vector<VElement> res = temp;
-		std::size_t originalSize = res.size();
-
-		std::cout << "Current res chain: " << res << std::endl;
-
-		res.reserve(pending.size() * 2.5);
-
-		for (std::size_t i = 0; i < originalSize; ++i)
+		std::cout << "After one recursive cycle: \n MainChain : " << winners << "\nPending: " << loosers << std::endl;
+		res = fordJohnson(winners, loosers);
+		std::vector<VElement> temp;
+		printVectorValues(winners);
+		printVectorValues(loosers);
+		for (unsigned long i = 0; i < res.size(); i ++)
 		{
-    		std::cout << "\nFor Value: " << *(res[i].value) << " indexes: ";
-
-    	for (std::vector<std::size_t>::iterator idx = res[i].looserIndexes.begin();
-        	 idx != res[i].looserIndexes.end();
-         		++idx)
-    	{
-        	std::cout << *idx << " ";
-    	}
-
-    	std::cout << std::endl;
-
-    	if (res[i].looserIndexes.empty())
-        	continue;
-
-    	std::size_t index = res[i].looserIndexes.back();
-
-    	res[i].looserIndexes.pop_back();
-		
-		if (pending.size()< index)
-			break ;
-    	res.push_back(pending[index]);
+			VElement el = res[i];
+			//pop the current index in case it won this round
+			if (el.looserIndexes.size() > 0)
+				el.looserIndexes.pop_back();
+			temp.push_back(el);
+			//add his looser
+			if (el.looserIndexes.size() > 0)
+			{
+				VElement e = loosers[res[i].looserIndexes.back()];
+				temp.push_back(e);
+			}
 		}
-
-		(void) pending;
-		return res;
+		displayLooserIndexes(temp);
+		printVectorValues(temp);
+		if (pending.size() == 0)
+		for (unsigned long i = 0; loosers.size(); i++)
+		{
+			temp.push_back(loosers[i]);
+		}
+		return temp;
 	}
+	(void) pending;
 }
 
 std::vector <std::vector<int>::const_iterator> PmergeMe::reconstruct(std::vector<VElement>& temp)
@@ -227,6 +245,7 @@ std::vector <std::vector<int>::const_iterator> PmergeMe::reconstruct(std::vector
          ++it)
     {
         res.push_back(it->value);
+		resVec.push_back(*(it->value));
     }
 
     return res;
