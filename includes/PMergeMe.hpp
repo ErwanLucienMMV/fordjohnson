@@ -35,12 +35,14 @@ public:
 private:
 
     const std::vector<int> Vec;
+	std::vector<int> indexes;
     const std::deque<int> deq;
+	std::deque<int> Qindexes;
     std::vector<int> resVec;
     std::deque<int> resdeq;
 
     //bordel du tri
-	std::vector<VElement> Pairing(std::vector<VElement>& FirstChain);
+	std::vector<VElement> Pairing(std::vector<VElement>& FirstChain, std::vector<VElement>& loosers);
 	std::vector <std::vector<int>::const_iterator> fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending);
     std::vector <std::vector<int>::const_iterator> fordJohnsonVrapper();
 };
@@ -74,6 +76,37 @@ std::ostream& operator<<(std::ostream& os, const std::deque<T>& vec)
         os << *it;
     }
 	os << "\nNombre d'elements: " << vec.size();
+    return os;
+}
+
+inline std::ostream& operator<<(std::ostream& os, const std::vector<VElement>& vec)
+{
+    for (std::vector<VElement>::const_iterator it = vec.begin(); it != vec.end(); ++it)
+    {
+        if (it != vec.begin())
+            os << " ";
+
+        os << *(it->value);
+		if (it->insertIndex != NULL)
+			os << "Index: " << *(it->insertIndex) << " | ";
+    }
+
+    return os;
+}
+
+inline std::ostream& operator<<(std::ostream& os,
+                                const std::vector<std::vector<int>::const_iterator>& vec)
+{
+    for (std::vector<std::vector<int>::const_iterator>::const_iterator it = vec.begin();
+         it != vec.end();
+         ++it)
+    {
+        if (it != vec.begin())
+            os << " ";
+
+        os << **it;
+    }
+
     return os;
 }
 

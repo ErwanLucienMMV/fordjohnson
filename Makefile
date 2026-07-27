@@ -9,18 +9,18 @@ NAME = PmergeMe
 
 OBJ = $(SRC:.cpp=.o)
 
-FLAGS = -std=c++98 -Wall -Werror -Wextra -Iincludes
+CXXFLAGS = -std=c++98 -Wall -Werror -Wextra -Iincludes -g3
 
 CXX = c++
 
 %.o: %.cpp
-	@$(CXX) $(FLAGS) -c $< -o $@
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
 all	: $(NAME)
 
 $(NAME)	: $(OBJ)
 	@echo "$(YELLOW)[$(NAME)] $(GREEN).o created $(RESET)"
-	@$(CXX) $(FLAGS) $(OBJ) -o $(NAME)
+	@$(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
 	@echo "$(YELLOW)[$(NAME)] $(GREEN)executable created successfully$(RESET)"
 
 clean	:
