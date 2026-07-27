@@ -10,7 +10,7 @@
 struct VElement
 {
     std::vector<int>::const_iterator value;
-	int *insertIndex;
+	int insertIndex;
 	VElement *Looser;
 	std::vector<std::size_t> looserIndexes;
 };
@@ -92,8 +92,6 @@ inline std::ostream& operator<<(std::ostream& os, const std::vector<VElement>& v
 
         os << *(it->value);
 
-        if (it->insertIndex != NULL)
-            os << "Index: " << *(it->insertIndex) << " | ";
     }
 
     return os;

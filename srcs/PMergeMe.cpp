@@ -40,10 +40,10 @@ PmergeMe& PmergeMe::operator=(const PmergeMe& other) {
 PmergeMe::~PmergeMe() {}
 
 //Sorting part
-bool compareValue(VElement* a, VElement* b)
+bool compareValue(VElement a, VElement b)
 {
     compA +=1;
-    return *(a->value) < *(b->value);
+    return *(a.value) < *(b.value);
 }
 
 std::vector<std::size_t> jacobsthalOrder(std::size_t size)
@@ -208,26 +208,62 @@ std::vector<VElement> PmergeMe::fordJohnson(std::vector <VElement>& FirstChain, 
 		std::vector<VElement> temp;
 		printVectorValues(winners);
 		printVectorValues(loosers);
+		for (unsigned long i = 0; i < res.size(); i++)
+		{
+			VElement el = res[i];
+			if (el.looserIndexes.size() > 0)
+				el.looserIndexes.pop_back();
+			el.insertIndex = i;
+			temp.push_back(el);
+		}
+		for (unsigned long i = 0; i < res.size(); i++)
+		{
+			res[i].insertIndex = i;
+		}
 		for (unsigned long i = 0; i < res.size(); i ++)
 		{
 			VElement el = res[i];
 			//pop the current index in case it won this round
 			if (el.looserIndexes.size() > 0)
 				el.looserIndexes.pop_back();
-			temp.push_back(el);
 			//add his looser
 			if (el.looserIndexes.size() > 0)
 			{
 				VElement e = loosers[res[i].looserIndexes.back()];
-				temp.push_back(e);
+				std::vector<VElement>::iterator pos;
+
+				pos = std::lower_bound(
+				temp.begin(),
+				temp.begin() + res[i].insertIndex,
+				e,
+				compareValue
+				);
+
+				pos = temp.insert(pos, e);
+				for (unsigned long j = i; j < res.size(); j++)
+				{
+					res[j].insertIndex +=1;
+				}
 			}
 		}
 		displayLooserIndexes(temp);
 		printVectorValues(temp);
 		if (pending.size() == 0)
-		for (unsigned long i = 0; loosers.size(); i++)
 		{
-			temp.push_back(loosers[i]);
+			for (unsigned long i = 0; i < loosers.size(); i++)
+			{
+				VElement e = loosers[i];
+				std::vector<VElement>::iterator pos;
+
+				pos = std::lower_bound(
+				temp.begin(),
+				temp.end(),
+				e,
+				compareValue
+				);
+
+				pos = temp.insert(pos, e);
+			}
 		}
 		return temp;
 	}
@@ -262,8 +298,8 @@ std::vector <std::vector<int>::const_iterator> PmergeMe::fordJohnsonVrapper()
     	VElement element;
 
     	element.value = it;
-    	element.insertIndex = &indexes[i];
-		*(element.insertIndex) = -1;
+    	element.insertIndex = indexes[i];
+		element.insertIndex = -1;
     	element.Looser = NULL;
 
     	FirstChain.push_back(element);
