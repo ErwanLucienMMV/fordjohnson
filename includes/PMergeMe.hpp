@@ -10,6 +10,7 @@
 struct VElement
 {
     std::vector<int>::const_iterator value;
+	int *insertIndex;
 	VElement *Looser;
 };
 
@@ -32,12 +33,15 @@ public:
     void sort();
 
 private:
+
     const std::vector<int> Vec;
     const std::deque<int> deq;
     std::vector<int> resVec;
     std::deque<int> resdeq;
 
     //bordel du tri
+	std::vector<VElement> Pairing(std::vector<VElement>& FirstChain);
+	std::vector <std::vector<int>::const_iterator> fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending);
     std::vector <std::vector<int>::const_iterator> fordJohnsonVrapper();
 };
 

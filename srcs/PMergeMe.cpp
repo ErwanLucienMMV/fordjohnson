@@ -35,18 +35,41 @@ bool compareValue(VElement* a, VElement* b)
     return *(a->value) < *(b->value);
 }
 
-std::vector <std::vector<int>::const_iterator> fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending)
+std::vector<VElement> PmergeMe::Pairing(std::vector<VElement>& FirstChain)
+{
+    std::vector<VElement> winners;
+
+    for (std::size_t i = 0; i + 1 < FirstChain.size(); i += 2)
+    {
+        VElement& first = FirstChain[i];
+        VElement& second = FirstChain[i + 1];
+
+        if (*(first.value) >= *(second.value))
+        {
+            first.Looser = &second;
+            winners.push_back(first);
+        }
+        else
+        {
+            second.Looser = &first;
+            winners.push_back(second);
+        }
+    }
+
+    // Handle odd element
+    if (FirstChain.size() % 2 != 0)
+    {
+        winners.push_back(FirstChain.back());
+    }
+
+    return winners;
+}
+
+std::vector <std::vector<int>::const_iterator> PmergeMe::fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending)
 {
     std::vector <std::vector<int>::const_iterator> res;
 
-    res.reserve(FirstChain.size());
-
-    for (std::vector<VElement>::const_iterator it = FirstChain.begin();
-     it != FirstChain.end();
-     ++it)
-    {
-        res.push_back(it->value);
-    }
+	std::vector<VElement> winners = Pairing(FirstChain);
     if (pending.size() < 1)
     {
         return res;
