@@ -1,0 +1,60 @@
+Before: 6 2 10 8 3 12 16 14 13 11 15 9 5 7 1 4
+Nombre d'elements: 16
+winner 6 history before push = 0  adding 0
+winner 10 history before push = 1  adding 1
+history after push = 
+winner 16 history before push = 3  adding 3
+winner 13 history before push = 4  adding 4
+winner 15 history before push = 5  adding 5
+history after push = 
+history after push = 
+After one recursive cycle: 
+ MainChain (that will keep getting sorted next times): 6Index: -1 |  10Index: -1 |  12Index: -1 |  16Index: -1 |  13Index: -1 |  15Index: -1 |  7Index: -1 |  4Index: -1 | 
+Pending: (that we provide to the next cycle so it can compare its smallest against our smallest): 2Index: -1 |  8Index: -1 |  3Index: -1 |  14Index: -1 |  11Index: -1 |  9Index: -1 |  5Index: -1 |  1Index: -1 | 
+history after push = 0 
+history after push = 2 
+history after push = 4 
+winner 7 history before push = 6 3  adding 3
+After one recursive cycle: 
+ MainChain (that will keep getting sorted next times): 10Index: -1 |  16Index: -1 |  15Index: -1 |  7Index: -1 | 
+Pending: (that we provide to the next cycle so it can compare its smallest against our smallest): 6Index: -1 |  12Index: -1 |  13Index: -1 |  4Index: -1 | 
+history after push = 1 0 
+winner 15 history before push = 5 2 1  adding 1
+After one recursive cycle: 
+ MainChain (that will keep getting sorted next times): 16Index: -1 |  15Index: -1 | 
+Pending: (that we provide to the next cycle so it can compare its smallest against our smallest): 10Index: -1 |  7Index: -1 | 
+winner 16 history before push = 3 1 0 0  adding 0
+After one recursive cycle: 
+ MainChain (that will keep getting sorted next times): 16Index: -1 | 
+Pending: (that we provide to the next cycle so it can compare its smallest against our smallest): 15Index: -1 | 
+Starting to back pedal, current res: 16Index: -1 | 
+Returning winner 16 has 4 indexes
+Current res chain: 16Index: -1 | 
+
+For Value: 16 indexes: 3 1 0 0 
+Current res chain: 16Index: -1 |  10Index: -1 | 
+Current res chain: 16Index: -1 |  10Index: -1 | 
+
+For Value: 16 indexes: 3 1 0 
+
+For Value: 10 indexes: 1 0 
+Current res chain: 16Index: -1 |  10Index: -1 |  6Index: -1 |  6Index: -1 | 
+Current res chain: 16Index: -1 |  10Index: -1 |  6Index: -1 |  6Index: -1 | 
+
+For Value: 16 indexes: 3 1 
+
+For Value: 10 indexes: 1 
+
+For Value: 6 indexes: 0 
+
+For Value: 6 indexes: 0 
+Current res chain: 16Index: -1 |  10Index: -1 |  6Index: -1 |  6Index: -1 |  8Index: -1 |  8Index: -1 |  2Index: -1 |  2Index: -1 | 
+Current res chain: 16Index: -1 |  10Index: -1 |  6Index: -1 |  6Index: -1 |  8Index: -1 |  8Index: -1 |  2Index: -1 |  2Index: -1 | 
+
+For Value: 16 indexes: 3 
+Current res chain: 16Index: -1 |  10Index: -1 |  6Index: -1 |  6Index: -1 |  8Index: -1 |  8Index: -1 |  2Index: -1 |  2Index: -1 | 
+Sorted result: 
+Nombre d'elements: 0
+Time to sort with vector: 342 us
+Number of comparison: 15 expected at best: 46
+Actual diff with best possible result: -67.3913%

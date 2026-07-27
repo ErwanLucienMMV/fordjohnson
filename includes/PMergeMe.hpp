@@ -12,6 +12,7 @@ struct VElement
     std::vector<int>::const_iterator value;
 	int *insertIndex;
 	VElement *Looser;
+	std::vector<std::size_t> looserIndexes;
 };
 
 struct QElement
@@ -44,7 +45,7 @@ private:
     //bordel du tri
 	std::vector<VElement> Pairing(std::vector<VElement>& FirstChain, std::vector<VElement>& loosers);
 	std::vector<VElement> fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending);
-	std::vector <std::vector<int>::const_iterator> reconstruct(std::vector<VElement> temp);
+	std::vector <std::vector<int>::const_iterator> reconstruct(std::vector<VElement>& temp);
     std::vector <std::vector<int>::const_iterator> fordJohnsonVrapper();
 };
 
@@ -82,14 +83,17 @@ std::ostream& operator<<(std::ostream& os, const std::deque<T>& vec)
 
 inline std::ostream& operator<<(std::ostream& os, const std::vector<VElement>& vec)
 {
-    for (std::vector<VElement>::const_iterator it = vec.begin(); it != vec.end(); ++it)
+    for (std::vector<VElement>::const_iterator it = vec.begin();
+         it != vec.end();
+         ++it)
     {
         if (it != vec.begin())
             os << " ";
 
         os << *(it->value);
-		if (it->insertIndex != NULL)
-			os << "Index: " << *(it->insertIndex) << " | ";
+
+        if (it->insertIndex != NULL)
+            os << "Index: " << *(it->insertIndex) << " | ";
     }
 
     return os;

@@ -89,70 +89,134 @@ std::vector<std::size_t> jacobsthalOrder(std::size_t size)
     return order;
 }
 
-std::vector<VElement> PmergeMe::Pairing(std::vector<VElement>& FirstChain, std::vector<VElement>& loosers)
+std::vector<VElement> PmergeMe::Pairing(
+    std::vector<VElement>& FirstChain,
+    std::vector<VElement>& loosers)
 {
     std::vector<VElement> winners;
-	int insertIndex = -1;
 
     for (std::size_t i = 0; i + 1 < FirstChain.size(); i += 2)
     {
-		insertIndex += 1;
         VElement& first = FirstChain[i];
         VElement& second = FirstChain[i + 1];
 
-		compA +=1;
+        compA++;
+
         if (*(first.value) >= *(second.value))
         {
-			*(first.insertIndex) = insertIndex;
+            first.looserIndexes.push_back(loosers.size());
             first.Looser = &second;
+
+			std::cout
+    << "winner " << *(first.value)
+    << " history before push = ";
+
+for (std::size_t k = 0; k < first.looserIndexes.size(); ++k)
+    std::cout << first.looserIndexes[k] << ' ';
+
+std::cout << " adding " << loosers.size() << std::endl;
             winners.push_back(first);
-			loosers.push_back(second);
+            loosers.push_back(second);
         }
         else
         {
+            second.looserIndexes.push_back(loosers.size());
             second.Looser = &first;
+
+			std::cout
+    << "history after push = ";
+
+for (std::size_t k = 0; k < first.looserIndexes.size(); ++k)
+    std::cout << first.looserIndexes[k] << ' ';
+
+std::cout << std::endl;
             winners.push_back(second);
-			loosers.push_back(first);
+            loosers.push_back(first);
         }
     }
 
-    // Handle odd element
     if (FirstChain.size() % 2 != 0)
-    {
         winners.push_back(FirstChain.back());
-    }
 
     return winners;
 }
 
 std::vector<VElement> PmergeMe::fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending)
 {
-    std::vector<VElement> res;
+    std::vector<VElement> temp;
 
     if (FirstChain.size() <= 1)
     {
 		if (FirstChain.size() == 1)
 		{
-			res.push_back(FirstChain[0]);
+			temp.push_back(FirstChain[0]);
 			FirstChain[0].insertIndex = 0;
 		}
-		std::cout << "Starting to back pedal, current res: " << res << std::endl;
-        return res;
+		std::cout << "Starting to back pedal, current res: " << temp << std::endl;
+		std::cout 
+    << "Returning winner "
+    << *(temp[0].value)
+    << " has "
+    << temp[0].looserIndexes.size()
+    << " indexes\n";
+        return temp;
     }
 	else
 	{
 		std::vector<VElement> loosers;
 		loosers.reserve(FirstChain.size()/2);
-		std::vector<VElement> winners = Pairing(FirstChain, loosers);
-		std::cout << "After one recursive cycle: \n MainChain (that will keep getting sorted next times): " << winners << "Pending: (that we provide to the next cycle so it can compare its smallest against our smallest): " << loosers << std::endl;
-		res = fordJohnson(winners, loosers);
+		std::vector<VElement> winners;
+		winners.reserve(FirstChain.size()/2 + 1);
+		winners = Pairing(FirstChain, loosers);
+		std::cout << "After one recursive cycle: \n MainChain (that will keep getting sorted next times): " << winners << "\nPending: (that we provide to the next cycle so it can compare its smallest against our smallest): " << loosers << std::endl;
+		temp = fordJohnson(winners, loosers);
 
-	}
-	(void) pending;
-    return res;
+		for (std::size_t i = 0; i < temp.size(); ++i)
+{
+    if (!temp[i].looserIndexes.empty())
+    {
+        temp[i].looserIndexes.pop_back();
+    }
 }
 
-std::vector <std::vector<int>::const_iterator> PmergeMe::reconstruct(std::vector<VElement> temp)
+		std::vector<VElement> res = temp;
+		std::size_t originalSize = res.size();
+
+		std::cout << "Current res chain: " << res << std::endl;
+
+		res.reserve(pending.size() * 2.5);
+
+		for (std::size_t i = 0; i < originalSize; ++i)
+		{
+    		std::cout << "\nFor Value: " << *(res[i].value) << " indexes: ";
+
+    	for (std::vector<std::size_t>::iterator idx = res[i].looserIndexes.begin();
+        	 idx != res[i].looserIndexes.end();
+         		++idx)
+    	{
+        	std::cout << *idx << " ";
+    	}
+
+    	std::cout << std::endl;
+
+    	if (res[i].looserIndexes.empty())
+        	continue;
+
+    	std::size_t index = res[i].looserIndexes.back();
+
+    	res[i].looserIndexes.pop_back();
+		
+		if (pending.size()< index)
+			break ;
+    	res.push_back(pending[index]);
+		}
+
+		(void) pending;
+		return res;
+	}
+}
+
+std::vector <std::vector<int>::const_iterator> PmergeMe::reconstruct(std::vector<VElement>& temp)
 {
 	std::vector<std::vector<int>::const_iterator> res;
 
@@ -180,6 +244,7 @@ std::vector <std::vector<int>::const_iterator> PmergeMe::fordJohnsonVrapper()
 
     	element.value = it;
     	element.insertIndex = &indexes[i];
+		*(element.insertIndex) = -1;
     	element.Looser = NULL;
 
     	FirstChain.push_back(element);
