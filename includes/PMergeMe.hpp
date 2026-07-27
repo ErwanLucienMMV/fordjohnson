@@ -10,9 +10,7 @@
 struct VElement
 {
     std::vector<int>::const_iterator value;
-	VElement* winner;
-    VElement* looser;
-    std::vector<VElement*> defeated;
+	VElement *Looser;
 };
 
 struct QElement
@@ -39,7 +37,8 @@ private:
     std::vector<int> resVec;
     std::deque<int> resdeq;
 
-    std::vector<std::size_t> jacobsthalOrder(std::size_t size);
+    //bordel du tri
+    std::vector <std::vector<int>::const_iterator> fordJohnsonVrapper();
 };
 
 template <typename T>

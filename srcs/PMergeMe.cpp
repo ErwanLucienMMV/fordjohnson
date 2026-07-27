@@ -29,75 +29,39 @@ PmergeMe& PmergeMe::operator=(const PmergeMe& other) {
 PmergeMe::~PmergeMe() {}
 
 //Sorting part
-
-std::vector<std::size_t> PmergeMe::jacobsthalOrder(std::size_t size)
-{
-    std::vector<std::size_t> order;
-
-    if (size == 0)
-        return order;
-    order.push_back(0);
-	
-    std::vector<std::size_t> jacob;
-
-    jacob.push_back(1);
-    jacob.push_back(3);
-
-    while (jacob.back() < size)
-    {
-        std::size_t n = jacob.size();
-        jacob.push_back(jacob[n - 1] + 2 * jacob[n - 2]);
-    }
-
-
-    std::size_t previous = 1;
-
-    for (std::size_t i = 1; i < jacob.size(); ++i)
-    {
-        std::size_t current = jacob[i];
-
-        if (current > size)
-            current = size;
-
-        // insérer en descendant dans le groupe
-        for (std::size_t j = current; j > previous; --j)
-        {
-            order.push_back(j - 1);
-        }
-
-        previous = current;
-
-        if (previous == size)
-            break;
-    }
-
-	//les elements qui disparaissaient
-    for (std::size_t i = 0; i < size; ++i)
-    {
-        bool found = false;
-
-        for (std::size_t j = 0; j < order.size(); ++j)
-        {
-            if (order[j] == i)
-            {
-                found = true;
-                break;
-            }
-        }
-
-        if (!found)
-            order.push_back(i);
-    }
-
-
-    return order;
-}
-
 bool compareValue(VElement* a, VElement* b)
 {
     compA +=1;
     return *(a->value) < *(b->value);
 }
+
+std::vector <std::vector<int>::const_iterator> fordJohnson(std::vector <VElement>& FirstChain, std::vector <VElement>& pending)
+{
+    std::vector <std::vector<int>::const_iterator> res;
+
+    res.reserve(FirstChain.size());
+
+    for (std::vector<VElement>::const_iterator it = FirstChain.begin();
+     it != FirstChain.end();
+     ++it)
+    {
+        res.push_back(it->value);
+    }
+    if (pending.size() < 1)
+    {
+        return res;
+    }
+    return res;
+}
+
+std::vector <std::vector<int>::const_iterator> PmergeMe::fordJohnsonVrapper()
+{
+    std::vector <VElement> FirstChain;
+    std::vector <VElement> EmptyChain;
+    FirstChain.reserve(1000);
+    std::vector <std::vector<int>::const_iterator> res = fordJohnson(FirstChain, EmptyChain);
+    return res;
+} 
 
 
 
@@ -161,7 +125,7 @@ void PmergeMe::sort()
 	
 	clock_t start = clock();
 	
-    
+
 	clock_t end = clock();
 
 	double elapsed = static_cast<double>(end - start) / CLOCKS_PER_SEC;
